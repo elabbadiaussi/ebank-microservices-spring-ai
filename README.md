@@ -37,3 +37,8 @@ java -jar ebank-bot/target/ebank-bot-1.0.0.jar --spring.profiles.active=ollama
 ```
 
 Test : http://localhost:8058/chat?query=Bonjour
+
+### Telegram et Discord
+
+Définir les variables d'environnement `TELEGRAM_BOT_TOKEN` et `DISCORD_BOT_TOKEN` avant de démarrer `ebank-bot`.
+Un client sans token n'est pas démarré. Côté Discord, activer « Message Content Intent » dans la page du bot.
