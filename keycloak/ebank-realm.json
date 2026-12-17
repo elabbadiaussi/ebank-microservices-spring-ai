@@ -1,0 +1,130 @@
+{
+  "realm": "ebank",
+  "enabled": true,
+  "displayName": "EBank",
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "fr",
+    "en"
+  ],
+  "defaultLocale": "fr",
+  "roles": {
+    "realm": [
+      {
+        "name": "CLIENT",
+        "description": "Dépose et consulte ses propres demandes de crédit"
+      },
+      {
+        "name": "CONSEILLER",
+        "description": "Traite les demandes et consulte le tableau de bord"
+      },
+      {
+        "name": "BOT",
+        "description": "Compte technique du chatbot, seul autorisé sur le serveur MCP de crédit"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "ebank-angular",
+      "name": "Frontend Angular",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "http://localhost:4200/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4200/*"
+      }
+    },
+    {
+      "clientId": "ebank-postman",
+      "name": "Tests Postman (développement uniquement)",
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true
+    },
+    {
+      "clientId": "ebank-bot",
+      "name": "Chatbot",
+      "publicClient": false,
+      "secret": "${EBANK_BOT_SECRET}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true
+    }
+  ],
+  "users": [
+    {
+      "username": "mohamed",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "mohamed@ebank.test",
+      "firstName": "Mohamed",
+      "lastName": "Alami",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "mohamed",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CLIENT"
+      ],
+      "id": "9d94c67a-7824-5663-8cb0-9b8d2dd164e5"
+    },
+    {
+      "username": "imane",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "imane@ebank.test",
+      "firstName": "Imane",
+      "lastName": "Bennani",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "imane",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CLIENT"
+      ],
+      "id": "01a2791e-2378-504d-9f0d-febb07ef8433"
+    },
+    {
+      "username": "conseiller",
+      "enabled": true,
+      "emailVerified": true,
+      "email": "conseiller@ebank.test",
+      "firstName": "Sara",
+      "lastName": "Conseillère",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "conseiller",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CONSEILLER"
+      ],
+      "id": "49b10017-9a90-56b3-8b22-5144b23b4ffe"
+    },
+    {
+      "username": "service-account-ebank-bot",
+      "enabled": true,
+      "serviceAccountClientId": "ebank-bot",
+      "realmRoles": [
+        "BOT"
+      ],
+      "id": "bd595b65-97e6-5fe3-a583-0f9623d7d18e"
+    }
+  ]
+}

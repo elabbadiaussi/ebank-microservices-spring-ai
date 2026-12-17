@@ -22,3 +22,6 @@ dist/
 .env.*
 !.env.example
 application-local.properties
+
+# Bases H2 locales
+data/

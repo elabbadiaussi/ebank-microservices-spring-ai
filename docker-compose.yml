@@ -1,0 +1,30 @@
+# Infrastructure de développement : Kafka (événements de crédit) et Keycloak (connexion et rôles)
+services:
+  kafka:
+    image: apache/kafka:4.3.2
+    container_name: ebank-kafka
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_HEAP_OPTS: -Xmx384m
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+
+  # Les comptes viennent du fichier importé : leurs identifiants sont fixes, donc stables si le conteneur est recréé
+  keycloak:
+    image: keycloak/keycloak:26.8.3
+    container_name: ebank-keycloak
+    command: start-dev --import-realm
+    ports:
+      - "8180:8080"
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      # Valeur de développement, à remplacer par une variable d'environnement hors de ce PC
+      EBANK_BOT_SECRET: ${EBANK_BOT_SECRET:-dev-bot-secret}
+      JAVA_OPTS_KC_HEAP: -Xms128m -Xmx512m
+    volumes:
+      - ./keycloak/ebank-realm.json:/opt/keycloak/data/import/ebank-realm.json:ro
+
+volumes:
+  kafka-data:
