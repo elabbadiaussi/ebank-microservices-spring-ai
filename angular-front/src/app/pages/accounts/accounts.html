@@ -1,0 +1,59 @@
+<h1 class="h3 mb-3">Comptes bancaires</h1>
+@if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+}
+<form #form="ngForm" class="card card-body mb-4" (ngSubmit)="add(form)">
+  <div class="row g-2">
+    <div class="col-md-4">
+      <label class="form-label" for="customer">Client</label>
+      <select id="customer" name="customerId" class="form-select" [(ngModel)]="customerId" required>
+        @for (customer of customers(); track customer.id) {
+          <option [ngValue]="customer.id">{{ customer.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="type">Type</label>
+      <select id="type" name="type" class="form-select" [(ngModel)]="type" required>
+        <option ngValue="CURRENT_ACCOUNT">{{ labels.CURRENT_ACCOUNT }}</option>
+        <option ngValue="SAVING_ACCOUNT">{{ labels.SAVING_ACCOUNT }}</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label" for="balance">Solde initial</label>
+      <input id="balance" name="balance" type="number" min="0" class="form-control" [(ngModel)]="balance" required />
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+      <button class="btn btn-primary w-100" [disabled]="form.invalid">Créer</button>
+    </div>
+  </div>
+</form>
+@if (selected(); as account) {
+  <div class="alert alert-info d-flex justify-content-between">
+    <span>
+      {{ labels[account.type] }}, solde {{ account.balance | number: '1.2-2' }}. Titulaire :
+      <strong>{{ account.customer?.name }}</strong> ({{ account.customer?.email }})
+    </span>
+    <button type="button" class="btn-close" aria-label="Fermer" (click)="selected.set(null)"></button>
+  </div>
+}
+<div class="card table-responsive">
+  <table class="table table-hover mb-0 align-middle">
+    <thead>
+      <tr><th>Identifiant</th><th>Type</th><th class="text-end">Solde</th><th>Créé le</th><th></th></tr>
+    </thead>
+    <tbody>
+      @for (account of accounts(); track account.id) {
+        <tr>
+          <td><code>{{ account.id }}</code></td>
+          <td>{{ labels[account.type] }}</td>
+          <td class="text-end">{{ account.balance | number: '1.2-2' }}</td>
+          <td>{{ account.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td><button class="btn btn-sm btn-outline-primary" (click)="show(account.id)">Titulaire</button></td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5" class="text-secondary">Aucun compte.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,16 @@
+<nav class="navbar navbar-expand navbar-dark bg-primary mb-4">
+  <div class="container">
+    <a class="navbar-brand" routerLink="/"><i class="bi bi-bank me-2"></i>EBank</a>
+    <div class="navbar-nav me-auto">
+      <a class="nav-link" routerLink="/accounts" routerLinkActive="active">Comptes</a>
+      <a class="nav-link" routerLink="/customers" routerLinkActive="active">Clients</a>
+      <a class="nav-link" routerLink="/chat" routerLinkActive="active">Chatbot</a>
+    </div>
+    @if (loading.isLoading()) {
+      <span class="spinner-border spinner-border-sm text-light" role="status" aria-label="Chargement"></span>
+    }
+  </div>
+</nav>
+<main class="container pb-5">
+  <router-outlet />
+</main>

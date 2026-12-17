@@ -1,0 +1,30 @@
+<h1 class="h3 mb-3">Chatbot EBank</h1>
+<div class="card">
+  <div class="card-body d-flex flex-column gap-3" style="min-height: 300px">
+    @for (message of messages(); track $index) {
+      @switch (message.from) {
+        @case ('user') {
+          <div class="align-self-end bg-primary text-white rounded p-2">{{ message.text }}</div>
+        }
+        @case ('bot') {
+          <div class="align-self-start bg-light border rounded p-2">
+            @if (message.text) {
+              <markdown [data]="message.text" />
+            } @else {
+              <span class="spinner-border spinner-border-sm" role="status" aria-label="Le chatbot répond"></span>
+            }
+          </div>
+        }
+        @case ('error') {
+          <div class="alert alert-danger mb-0">{{ message.text }}</div>
+        }
+      }
+    } @empty {
+      <p class="text-secondary mb-0">Posez une question sur les clients ou les comptes, par exemple : liste des clients.</p>
+    }
+  </div>
+  <form class="card-footer d-flex gap-2" (ngSubmit)="send()">
+    <input name="query" class="form-control" [(ngModel)]="query" aria-label="Votre question" autocomplete="off" />
+    <button class="btn btn-primary" [disabled]="answering()"><i class="bi bi-send"></i> Envoyer</button>
+  </form>
+</div>
