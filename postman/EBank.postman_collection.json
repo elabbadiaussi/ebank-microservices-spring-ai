@@ -11,9 +11,114 @@
     {
       "key": "accountId",
       "value": ""
+    },
+    {
+      "key": "clientToken",
+      "value": ""
+    },
+    {
+      "key": "advisorToken",
+      "value": ""
+    },
+    {
+      "key": "reference",
+      "value": ""
     }
   ],
   "item": [
+    {
+      "name": "Connexion",
+      "item": [
+        {
+          "name": "Client mohamed",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "ebank-postman"
+                },
+                {
+                  "key": "username",
+                  "value": "mohamed"
+                },
+                {
+                  "key": "password",
+                  "value": "mohamed"
+                }
+              ]
+            },
+            "url": "http://localhost:8180/realms/ebank/protocol/openid-connect/token"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('clientToken', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Conseiller",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "ebank-postman"
+                },
+                {
+                  "key": "username",
+                  "value": "conseiller"
+                },
+                {
+                  "key": "password",
+                  "value": "conseiller"
+                }
+              ]
+            },
+            "url": "http://localhost:8180/realms/ebank/protocol/openid-connect/token"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('advisorToken', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
     {
       "name": "Customer-Service",
       "item": [
@@ -238,6 +343,279 @@
           }
         }
       ]
+    },
+    {
+      "name": "Credit-Service",
+      "item": [
+        {
+          "name": "Client : déposer une demande",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{gateway}}/CREDIT-SERVICE/credits",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{clientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"amount\": 50000, \"durationMonths\": 24}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('reference', pm.response.json().reference);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Client : mes demandes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/CREDIT-SERVICE/credits/mine",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{clientToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Client : tableau de bord interdit",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/CREDIT-SERVICE/credits/stats",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{clientToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Client : décision interdite",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{gateway}}/CREDIT-SERVICE/credits/{{reference}}/decision",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{clientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"accepted\": true, \"reason\": \"Test\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Conseiller : toutes les demandes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/CREDIT-SERVICE/credits"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Conseiller : accepter la demande",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{gateway}}/CREDIT-SERVICE/credits/{{reference}}/decision",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"accepted\": true, \"reason\": \"Revenus suffisants\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Conseiller : demande déjà traitée",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{gateway}}/CREDIT-SERVICE/credits/{{reference}}/decision",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"accepted\": false, \"reason\": \"Autre avis\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Conseiller : tableau de bord",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/CREDIT-SERVICE/credits/stats"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Client : mes notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/NOTIFICATION-SERVICE/notifications",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{clientToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
-  ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{advisorToken}}",
+        "type": "string"
+      }
+    ]
+  }
 }

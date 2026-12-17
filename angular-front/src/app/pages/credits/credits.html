@@ -49,7 +49,9 @@
           <code class="fs-6">/start {{ link.code }}</code>
         </p>
       } @else {
-        <p>Associez votre compte pour déposer une demande depuis le chatbot.</p>
+        @if (!linked()) {
+          <p>Associez votre compte pour déposer une demande depuis le chatbot.</p>
+        }
         <button class="btn btn-outline-primary align-self-start" (click)="createCode()">Créer un code</button>
       }
     </div>
