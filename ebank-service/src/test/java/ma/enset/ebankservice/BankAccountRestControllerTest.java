@@ -1,13 +1,17 @@
 package ma.enset.ebankservice;
 
+import ma.enset.ebankservice.clients.CustomerRestClient;
+import ma.enset.ebankservice.model.Customer;
 import ma.enset.ebankservice.service.BankAccountService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -20,13 +24,16 @@ class BankAccountRestControllerTest {
     private MockMvc mvc;
     @Autowired
     private BankAccountService accountService;
+    @MockitoBean
+    private CustomerRestClient customerRestClient;
 
     @Test
-    void returnsAnAccountById() throws Exception {
+    void returnsAnAccountWithItsCustomer() throws Exception {
+        when(customerRestClient.getCustomerById(1L)).thenReturn(new Customer(1L, "Mohamed", "mohamed@gmail.com"));
         String id = accountService.getAccountsByCustomer(1L).getFirst().getId();
         mvc.perform(get("/accounts/" + id))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.customerId").value(1));
+                .andExpect(jsonPath("$.customer.name").value("Mohamed"));
     }
 
     @Test

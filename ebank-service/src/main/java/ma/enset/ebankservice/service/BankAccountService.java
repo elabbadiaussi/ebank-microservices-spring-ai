@@ -1,6 +1,7 @@
 package ma.enset.ebankservice.service;
 
 import lombok.RequiredArgsConstructor;
+import ma.enset.ebankservice.clients.CustomerRestClient;
 import ma.enset.ebankservice.dtos.BankAccountRequestDTO;
 import ma.enset.ebankservice.entities.BankAccount;
 import ma.enset.ebankservice.exceptions.BankAccountNotFoundException;
@@ -15,6 +16,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class BankAccountService {
     private final BankAccountRepository accountRepository;
+    private final CustomerRestClient customerRestClient;
 
     public List<BankAccount> getAllAccounts() {
         return accountRepository.findAll();
@@ -24,9 +26,12 @@ public class BankAccountService {
         return accountRepository.findByCustomerId(customerId);
     }
 
+    /** Retourne le compte complété par les informations de son client (appel à customer-service). */
     public BankAccount getAccountById(String id) {
-        return accountRepository.findById(id)
+        BankAccount account = accountRepository.findById(id)
                 .orElseThrow(() -> new BankAccountNotFoundException(id));
+        account.setCustomer(customerRestClient.getCustomerById(account.getCustomerId()));
+        return account;
     }
 
     public BankAccount saveAccount(BankAccountRequestDTO request) {
