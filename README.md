@@ -7,6 +7,7 @@ Projet de synthèse du cours Systèmes Distribués.
 | discovery-service | 8761 | Annuaire Eureka |
 | customer-service | 8056 | Gestion des clients |
 | ebank-service | 8057 | Gestion des comptes bancaires |
+| ebank-bot | 8058 | Agent IA (Spring AI) |
 | gateway-service | 9999 | Point d'entrée unique |
 
 Via la gateway, l'adresse commence par le nom du service enregistré dans Eureka :
@@ -25,3 +26,14 @@ Démarrer ensuite de la même façon les autres services, chacun dans son termin
 
 - Eureka : http://localhost:8761
 - Swagger-UI : http://localhost:8056/swagger-ui.html et http://localhost:8057/swagger-ui.html
+
+### Agent IA
+
+`ebank-bot` utilise OpenAI. La clé se lit dans la variable d'environnement `OPENAI_API_KEY` ; elle ne doit
+jamais être écrite dans le code ni commitée. Sans clé, le profil `ollama` utilise un modèle local :
+
+```
+java -jar ebank-bot/target/ebank-bot-1.0.0.jar --spring.profiles.active=ollama
+```
+
+Test : http://localhost:8058/chat?query=Bonjour
