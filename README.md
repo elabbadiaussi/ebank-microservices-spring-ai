@@ -42,3 +42,17 @@ Test : http://localhost:8058/chat?query=Bonjour
 
 Définir les variables d'environnement `TELEGRAM_BOT_TOKEN` et `DISCORD_BOT_TOKEN` avant de démarrer `ebank-bot`.
 Un client sans token n'est pas démarré. Côté Discord, activer « Message Content Intent » dans la page du bot.
+
+### Frontend Angular
+
+Le dossier `angular-front` contient les pages Comptes, Clients et Chatbot. Une fois tous les services démarrés :
+
+```
+cd angular-front
+npm install
+npx ng serve
+```
+
+### Tests REST
+
+Importer `postman/EBank.postman_collection.json` dans Postman. Les requêtes passent par la gateway.

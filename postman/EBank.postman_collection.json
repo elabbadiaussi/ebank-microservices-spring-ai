@@ -1,0 +1,243 @@
+{
+  "info": {
+    "name": "EBank",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "gateway",
+      "value": "http://localhost:9999"
+    },
+    {
+      "key": "accountId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Customer-Service",
+      "item": [
+        {
+          "name": "Liste des clients",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/CUSTOMER-SERVICE/customers",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "CUSTOMER-SERVICE",
+                "customers"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Client par id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/CUSTOMER-SERVICE/customers/1",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "CUSTOMER-SERVICE",
+                "customers",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ajouter un client",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway}}/CUSTOMER-SERVICE/customers",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "CUSTOMER-SERVICE",
+                "customers"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Salma\",\n  \"email\": \"salma@gmail.com\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Email invalide (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway}}/CUSTOMER-SERVICE/customers",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "CUSTOMER-SERVICE",
+                "customers"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Salma\",\n  \"email\": \"invalide\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "EBank-Service",
+      "item": [
+        {
+          "name": "Liste des comptes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/EBANK-SERVICE/accounts",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "EBANK-SERVICE",
+                "accounts"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('accountId', pm.response.json()[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Comptes d'un client",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/EBANK-SERVICE/accounts?customerId=1",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "EBANK-SERVICE",
+                "accounts"
+              ],
+              "query": [
+                {
+                  "key": "customerId",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Compte avec son titulaire",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/EBANK-SERVICE/accounts/{{accountId}}",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "EBANK-SERVICE",
+                "accounts",
+                "{{accountId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Créer un compte",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway}}/EBANK-SERVICE/accounts",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "EBANK-SERVICE",
+                "accounts"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"balance\": 5000,\n  \"type\": \"CURRENT_ACCOUNT\",\n  \"customerId\": 1\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chatbot",
+      "item": [
+        {
+          "name": "Poser une question",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/EBANK-BOT/chat?query=Liste des clients&conversationId=postman",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "EBANK-BOT",
+                "chat"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "Liste des clients"
+                },
+                {
+                  "key": "conversationId",
+                  "value": "postman"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
