@@ -9,6 +9,7 @@ Projet de synthèse du cours Systèmes Distribués.
 | ebank-service | 8057 | Gestion des comptes bancaires |
 | ebank-bot | 8058 | Agent IA (Spring AI) |
 | credit-service | 8059 | Demandes de crédit, événements Kafka, outils MCP |
+| notification-service | 8060 | Notifications des décisions, sans doublon |
 | gateway-service | 9999 | Point d'entrée unique |
 
 Via la gateway, l'adresse commence par le nom du service enregistré dans Eureka :
