@@ -1,0 +1,78 @@
+<h1 class="h3 mb-3">Demandes de crédit</h1>
+@if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+}
+<form class="row g-2 mb-3 align-items-end" (ngSubmit)="load()">
+  <div class="col-auto">
+    <label class="form-label" for="from">Déposées du</label>
+    <input id="from" name="from" type="date" class="form-control" [(ngModel)]="from" />
+  </div>
+  <div class="col-auto">
+    <label class="form-label" for="to">au</label>
+    <input id="to" name="to" type="date" class="form-control" [(ngModel)]="to" />
+  </div>
+  <div class="col-auto"><button class="btn btn-primary">Filtrer</button></div>
+</form>
+@if (stats(); as s) {
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="card card-body"><span class="text-secondary">En attente</span><span class="h3 mb-0">{{ s.pending }}</span></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card card-body"><span class="text-secondary">Acceptées</span><span class="h3 mb-0">{{ s.accepted }}</span></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card card-body"><span class="text-secondary">Refusées</span><span class="h3 mb-0">{{ s.refused }}</span></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card card-body">
+        <span class="text-secondary">Délai moyen de décision</span>
+        <span class="h3 mb-0">{{ duration(s.averageDecisionSeconds) }}</span>
+      </div>
+    </div>
+  </div>
+}
+@if (selected(); as credit) {
+  <div class="card card-body mb-4 border-primary">
+    <h2 class="h5">Traiter la demande {{ credit.reference }}</h2>
+    <p>{{ credit.clientName }} demande {{ credit.amount | number }} sur {{ credit.durationMonths }} mois.</p>
+    <label class="form-label" for="reason">Motif de la décision</label>
+    <input id="reason" name="reason" maxlength="255" class="form-control mb-3" [(ngModel)]="reason" />
+    <div class="d-flex gap-2">
+      <button class="btn btn-success" [disabled]="!reason().trim()" (click)="decide(true)">Accepter</button>
+      <button class="btn btn-danger" [disabled]="!reason().trim()" (click)="decide(false)">Refuser</button>
+      <button class="btn btn-outline-secondary" (click)="selected.set(null)">Fermer</button>
+    </div>
+  </div>
+}
+<div class="card table-responsive">
+  <table class="table mb-0 align-middle">
+    <thead>
+      <tr>
+        <th>Référence</th><th>Client</th><th class="text-end">Montant</th><th>Durée</th><th>Canal</th>
+        <th>Déposée le</th><th>Statut</th><th>Motif</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (credit of credits(); track credit.reference) {
+        <tr>
+          <td><code>{{ credit.reference }}</code></td>
+          <td>{{ credit.clientName }}</td>
+          <td class="text-end">{{ credit.amount | number }}</td>
+          <td>{{ credit.durationMonths }} mois</td>
+          <td>{{ credit.channel === 'TELEGRAM' ? 'Telegram' : 'Angular' }}</td>
+          <td>{{ credit.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td><span class="badge" [class]="classes[credit.status]">{{ labels[credit.status] }}</span></td>
+          <td>{{ credit.decisionReason }}</td>
+          <td>
+            @if (credit.status === 'EN_ATTENTE') {
+              <button class="btn btn-sm btn-primary" (click)="open(credit)">Traiter</button>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="9" class="text-secondary">Aucune demande sur cette période.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

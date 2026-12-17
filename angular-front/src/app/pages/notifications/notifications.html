@@ -1,0 +1,19 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Notifications</h1>
+  <button class="btn btn-sm btn-outline-secondary" (click)="load()"><i class="bi bi-arrow-clockwise"></i> Actualiser</button>
+</div>
+@if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+}
+@if (notifications(); as list) {
+  <ul class="list-group">
+    @for (notification of list; track notification.eventId) {
+      <li class="list-group-item d-flex justify-content-between gap-3">
+        <span><i class="bi bi-bell me-2"></i>{{ notification.message }}</span>
+        <small class="text-secondary text-nowrap">{{ notification.createdAt | date: 'dd/MM/yyyy HH:mm' }}</small>
+      </li>
+    } @empty {
+      <li class="list-group-item text-secondary">Aucune notification.</li>
+    }
+  </ul>
+}

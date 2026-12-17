@@ -2,13 +2,22 @@
   <div class="container">
     <a class="navbar-brand" routerLink="/"><i class="bi bi-bank me-2"></i>EBank</a>
     <div class="navbar-nav me-auto">
-      <a class="nav-link" routerLink="/accounts" routerLinkActive="active">Comptes</a>
-      <a class="nav-link" routerLink="/customers" routerLinkActive="active">Clients</a>
-      <a class="nav-link" routerLink="/chat" routerLinkActive="active">Chatbot</a>
+      @if (auth.hasRole('CLIENT')) {
+        <a class="nav-link" routerLink="/credits" routerLinkActive="active">Mes crédits</a>
+        <a class="nav-link" routerLink="/notifications" routerLinkActive="active">Notifications</a>
+      }
+      @if (auth.hasRole('CONSEILLER')) {
+        <a class="nav-link" routerLink="/dashboard" routerLinkActive="active">Demandes de crédit</a>
+        <a class="nav-link" routerLink="/accounts" routerLinkActive="active">Comptes</a>
+        <a class="nav-link" routerLink="/customers" routerLinkActive="active">Clients</a>
+        <a class="nav-link" routerLink="/chat" routerLinkActive="active">Chatbot</a>
+      }
     </div>
     @if (loading.isLoading()) {
-      <span class="spinner-border spinner-border-sm text-light" role="status" aria-label="Chargement"></span>
+      <span class="spinner-border spinner-border-sm text-light me-3" role="status" aria-label="Chargement"></span>
     }
+    <span class="navbar-text me-3"><i class="bi bi-person-circle me-1"></i>{{ auth.username }}</span>
+    <button class="btn btn-sm btn-outline-light" (click)="auth.logout()">Déconnexion</button>
   </div>
 </nav>
 <main class="container pb-5">

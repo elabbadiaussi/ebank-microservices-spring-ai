@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AuthService } from './services/auth.service';
 import { LoadingService } from './services/loading.service';
 
 @Component({
@@ -10,4 +11,5 @@ import { LoadingService } from './services/loading.service';
 })
 export class App {
   protected loading = inject(LoadingService);
+  protected auth = inject(AuthService);
 }
